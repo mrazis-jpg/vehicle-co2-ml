@@ -1,0 +1,338 @@
+{
+  "data": {
+    "raw_rows": 7385,
+    "exact_duplicates_removed": 1103,
+    "unsupported_fuel_removed": 1,
+    "missing_removed": 0,
+    "clean_rows": 6281,
+    "train_rows": 4901,
+    "test_rows": 1380,
+    "train_groups": 1276,
+    "test_groups": 320,
+    "makes": 42,
+    "co2_mean": 251.16382741601655,
+    "co2_min": 96.0,
+    "co2_max": 522.0,
+    "test_makes_unseen": []
+  },
+  "selected_model": "Gradient boosting",
+  "cv_train": {
+    "Lookup table (non-AI)": {
+      "MAE": 18.217506631299734,
+      "RMSE": 25.942245508436542,
+      "R2": 0.8098099303002668,
+      "MAPE_pct": 7.7917001402098185,
+      "within_10pct": 74.94388900224443
+    },
+    "Ridge regression": {
+      "MAE": 16.403177654852918,
+      "RMSE": 22.116678944043418,
+      "R2": 0.8617667449611283,
+      "MAPE_pct": 6.985102817700198,
+      "within_10pct": 78.45337686186492
+    },
+    "Random forest": {
+      "MAE": 13.533519824349126,
+      "RMSE": 18.960773336226968,
+      "R2": 0.8984020837813961,
+      "MAPE_pct": 5.792666342250345,
+      "within_10pct": 84.73780861048765
+    },
+    "Gradient boosting": {
+      "MAE": 13.104105381833085,
+      "RMSE": 18.24127956532796,
+      "R2": 0.9059663473307655,
+      "MAPE_pct": 5.589463440296444,
+      "within_10pct": 86.41093654356253
+    }
+  },
+  "test": {
+    "Overall mean (naive)": {
+      "MAE": 47.46697228308923,
+      "RMSE": 58.66366581788126,
+      "R2": -0.012805343093526433,
+      "MAPE_pct": 19.15380134398334,
+      "within_10pct": 29.927536231884055
+    },
+    "Lookup table (non-AI)": {
+      "MAE": 16.93550724637681,
+      "RMSE": 23.543291915169775,
+      "R2": 0.8368744598196286,
+      "MAPE_pct": 6.838247893523137,
+      "within_10pct": 78.69565217391305
+    },
+    "Ridge regression": {
+      "MAE": 16.67719485881444,
+      "RMSE": 21.43977676552216,
+      "R2": 0.8647217096474806,
+      "MAPE_pct": 6.508581336257913,
+      "within_10pct": 78.69565217391305
+    },
+    "Random forest": {
+      "MAE": 13.33921985680256,
+      "RMSE": 19.012382440255877,
+      "R2": 0.8936198321613502,
+      "MAPE_pct": 5.207462055467864,
+      "within_10pct": 87.39130434782608
+    },
+    "Gradient boosting": {
+      "MAE": 12.63454630092682,
+      "RMSE": 18.04894000429216,
+      "R2": 0.9041281759165101,
+      "MAPE_pct": 4.907192750578687,
+      "within_10pct": 89.42028985507247
+    }
+  },
+  "mae_diff_best_minus_lookup_95ci": [
+    -5.217793941929448,
+    -3.3848174010365626
+  ],
+  "conformal_90": {
+    "half_width_g_km": 27.602274840340442,
+    "test_coverage_pct": 91.08695652173913
+  },
+  "by_fuel": [
+    {
+      "fuel_type": "Diesel",
+      "n": 45,
+      "mae_model": 10.11,
+      "mae_lookup": 16.13
+    },
+    {
+      "fuel_type": "E85 (flex-fuel)",
+      "n": 105,
+      "mae_model": 13.87,
+      "mae_lookup": 12.8
+    },
+    {
+      "fuel_type": "Regular gasoline",
+      "n": 666,
+      "mae_model": 11.64,
+      "mae_lookup": 16.12
+    },
+    {
+      "fuel_type": "Premium gasoline",
+      "n": 564,
+      "mae_model": 13.79,
+      "mae_lookup": 18.73
+    }
+  ],
+  "by_class": [
+    {
+      "vehicle_class": "VAN - PASSENGER",
+      "n": 25,
+      "mae_model": 26.04,
+      "mae_lookup": 9.04
+    },
+    {
+      "vehicle_class": "SUV - STANDARD",
+      "n": 136,
+      "mae_model": 20.46,
+      "mae_lookup": 22.01
+    },
+    {
+      "vehicle_class": "SPECIAL PURPOSE VEHICLE",
+      "n": 23,
+      "mae_model": 17.2,
+      "mae_lookup": 10.83
+    },
+    {
+      "vehicle_class": "PICKUP TRUCK - STANDARD",
+      "n": 197,
+      "mae_model": 13.61,
+      "mae_lookup": 15.35
+    },
+    {
+      "vehicle_class": "SUBCOMPACT",
+      "n": 139,
+      "mae_model": 12.11,
+      "mae_lookup": 16.11
+    },
+    {
+      "vehicle_class": "COMPACT",
+      "n": 191,
+      "mae_model": 11.85,
+      "mae_lookup": 20.41
+    },
+    {
+      "vehicle_class": "FULL-SIZE",
+      "n": 83,
+      "mae_model": 11.76,
+      "mae_lookup": 15.68
+    },
+    {
+      "vehicle_class": "PICKUP TRUCK - SMALL",
+      "n": 32,
+      "mae_model": 11.22,
+      "mae_lookup": 13.75
+    },
+    {
+      "vehicle_class": "MID-SIZE",
+      "n": 173,
+      "mae_model": 11.07,
+      "mae_lookup": 16.32
+    },
+    {
+      "vehicle_class": "TWO-SEATER",
+      "n": 81,
+      "mae_model": 10.95,
+      "mae_lookup": 20.83
+    },
+    {
+      "vehicle_class": "STATION WAGON - SMALL",
+      "n": 56,
+      "mae_model": 10.28,
+      "mae_lookup": 15.54
+    },
+    {
+      "vehicle_class": "SUV - SMALL",
+      "n": 182,
+      "mae_model": 10.13,
+      "mae_lookup": 14.69
+    },
+    {
+      "vehicle_class": "MINIVAN",
+      "n": 10,
+      "mae_model": 8.92,
+      "mae_lookup": 8.8
+    },
+    {
+      "vehicle_class": "VAN - CARGO",
+      "n": 4,
+      "mae_model": 8.61,
+      "mae_lookup": 4.5
+    },
+    {
+      "vehicle_class": "MINICOMPACT",
+      "n": 38,
+      "mae_model": 6.42,
+      "mae_lookup": 8.38
+    },
+    {
+      "vehicle_class": "STATION WAGON - MID-SIZE",
+      "n": 10,
+      "mae_model": 5.39,
+      "mae_lookup": 52.1
+    }
+  ],
+  "worst_cases": [
+    {
+      "make": "MERCEDES-BENZ",
+      "model": "AMG G 65",
+      "vehicle_class": "SUV - STANDARD",
+      "engine_l": 6.0,
+      "cylinders": 12,
+      "transmission": "AS7",
+      "fuel_type": "Z",
+      "co2_g_km": 476,
+      "pred_model": 388.1,
+      "err_model": 87.9
+    },
+    {
+      "make": "CHEVROLET",
+      "model": "CAMARO ZL1",
+      "vehicle_class": "COMPACT",
+      "engine_l": 6.2,
+      "cylinders": 8,
+      "transmission": "AS6",
+      "fuel_type": "Z",
+      "co2_g_km": 386,
+      "pred_model": 299.6,
+      "err_model": 86.4
+    },
+    {
+      "make": "MERCEDES-BENZ",
+      "model": "AMG G 65",
+      "vehicle_class": "SUV - STANDARD",
+      "engine_l": 6.0,
+      "cylinders": 12,
+      "transmission": "A7",
+      "fuel_type": "Z",
+      "co2_g_km": 473,
+      "pred_model": 387.4,
+      "err_model": 85.6
+    },
+    {
+      "make": "CHEVROLET",
+      "model": "CAMARO ZL1",
+      "vehicle_class": "SUBCOMPACT",
+      "engine_l": 6.2,
+      "cylinders": 8,
+      "transmission": "AS10",
+      "fuel_type": "Z",
+      "co2_g_km": 367,
+      "pred_model": 283.8,
+      "err_model": 83.2
+    },
+    {
+      "make": "CHEVROLET",
+      "model": "CAMARO ZL1",
+      "vehicle_class": "COMPACT",
+      "engine_l": 6.2,
+      "cylinders": 8,
+      "transmission": "AS6",
+      "fuel_type": "Z",
+      "co2_g_km": 382,
+      "pred_model": 299.6,
+      "err_model": 82.4
+    },
+    {
+      "make": "CADILLAC",
+      "model": "ESCALADE 4WD",
+      "vehicle_class": "SUV - STANDARD",
+      "engine_l": 6.2,
+      "cylinders": 8,
+      "transmission": "A8",
+      "fuel_type": "Z",
+      "co2_g_km": 317,
+      "pred_model": 397.9,
+      "err_model": 80.9
+    },
+    {
+      "make": "MERCEDES-BENZ",
+      "model": "AMG G 65",
+      "vehicle_class": "SUV - STANDARD",
+      "engine_l": 6.0,
+      "cylinders": 12,
+      "transmission": "AS7",
+      "fuel_type": "Z",
+      "co2_g_km": 467,
+      "pred_model": 388.1,
+      "err_model": 78.9
+    },
+    {
+      "make": "BMW",
+      "model": "X4 M",
+      "vehicle_class": "SUV - SMALL",
+      "engine_l": 3.0,
+      "cylinders": 6,
+      "transmission": "AS8",
+      "fuel_type": "Z",
+      "co2_g_km": 339,
+      "pred_model": 260.4,
+      "err_model": 78.6
+    }
+  ],
+  "physics_check": {
+    "factor_g_per_L_x100": {
+      "D": 26.89,
+      "E": 16.45,
+      "X": 23.37,
+      "Z": 23.33
+    },
+    "MAE": 2.2804946853572163,
+    "RMSE": 3.169410720527402,
+    "R2": 0.9970437263461049,
+    "MAPE_pct": 0.8803057825174959,
+    "within_10pct": 100.0
+  },
+  "permutation_importance_mae_increase": {
+    "engine_l": 36.704357937772215,
+    "vehicle_class": 7.1213103627835235,
+    "make": 4.9471505344032725,
+    "fuel_type": 3.78633763211113,
+    "trans_type": 2.6356937828178126,
+    "cylinders": 2.6058068045626968,
+    "gears": 1.9968190244157793
+  }
+}

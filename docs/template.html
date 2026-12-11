@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting vehicle CO2 from specs</title>
+<meta name="claude:search" content="A project write-up for a machine learning homework: predicting a car's tailpipe CO2 emissions from design specifications using gradient boosting, compared against a non-AI lookup table. Report-style page with charts, a results table, failure analysis and limitations. Also known as an ML project report or model evaluation page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a graphics-desk project report, finding first, calm and exact.
+   IDEA: an annual-report spread about one number, the model's error in g/km.
+   PICTURE: the error-by-approach chart as a big flat figure in the first screen.
+   COLOUR and TYPE: white/black with vermilion as the model's colour; Sofia Sans Condensed 800 + Instrument Sans.
+   LAYOUT: full-width bands, one column of text under 70ch, figures full width, tables right-aligned numbers. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#141414,#f1ece9);--mut:light-dark(#5c5c5c,#b2aaa6);--line:light-dark(#e4e4e4,#3a302c);--acc:light-dark(#d93a14,#ff6a43);--panel:light-dark(#f6f4f3,#1d1613)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(26px,3.4vw,34px);margin-top:.2em}
+h3{font-size:17px;margin:1.6em 0 .3em}
+p,li{max-width:70ch}a{color:var(--acc)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1040px;margin:0 auto}
+.fig img{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
+.cap{font-size:13.5px;color:var(--mut);margin-top:8px;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:13.5px;color:var(--mut)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sel td{font-weight:600}tr.sel td:first-child{box-shadow:inset 4px 0 var(--acc)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}pre{background:var(--panel);padding:14px;border-radius:6px}
+html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{border-bottom:1px solid var(--line)}
+.kicker{font-size:14px;color:var(--mut);margin:0 0 10px}
+.big{display:flex;flex-wrap:wrap;gap:18px 44px;margin:22px 0 26px}
+.big div{flex:0 1 auto}.big b{display:block;font:800 clamp(40px,6vw,60px)/1 "Sofia Sans Condensed",sans-serif}
+.big b.acc{color:var(--acc)}.big span{font-size:14px;color:var(--mut)}
+nav.scroll{display:flex;gap:18px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14.5px;white-space:nowrap;background:var(--bg)}
+nav.scroll a{color:var(--ink);text-decoration:none;flex:none}nav.scroll a:hover{color:var(--acc)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+</style>
+<header class="band hero"><div class="wrap">
+<p class="kicker">15.561 · HW 4 · AI-assisted machine learning project</p>
+<h1>From the spec sheet alone, a gradient-boosted model estimates a car's CO₂ about {{GAIN_PCT}}% more accurately than a lookup table</h1>
+<p>Given only what a buyer or fleet manager knows before a vehicle is tested (make, class, engine, cylinders, transmission, fuel), the model predicts combined tailpipe CO₂ for vehicle models it has never seen.</p>
+<div class="big">
+<div><b class="acc">{{GB_MAE}}</b><span>g/km mean error, ML model</span></div>
+<div><b>{{LOOK_MAE}}</b><span>g/km mean error, non-AI lookup table</span></div>
+<div><b>{{GB_W10}}%</b><span>of predictions within ±10%</span></div>
+</div>
+<figure class="fig" style="margin:0"><img src="{{FIG1}}" alt="Horizontal bar chart of test mean absolute error: overall mean 47.5, lookup table 16.9, ridge regression 16.7, random forest 13.3, gradient boosting 12.6 g/km.">
+<figcaption class="cap">Mean absolute error on 1,380 test rows from 320 vehicle models held out of all training and tuning. Grey bars are non-ML approaches.</figcaption></figure>
+</div></header>
+<nav class="scroll" aria-label="Sections"><a href="#problem">Problem</a><a href="#data">Data</a><a href="#model">Model choice</a><a href="#eval">Evaluation</a><a href="#results">Results</a><a href="#fails">Where it fails</a><a href="#errors">Error handling</a><a href="#limits">Limitations</a><a href="#repro">Reproduce</a></nav>
+
+<section class="band" id="problem"><div class="wrap">
+<h2>The problem, and why it needs machine learning</h2>
+<p><b>User:</b> a sustainability or fleet-procurement analyst comparing vehicle configurations (for a corporate fleet, a lease programme or a scope-3 estimate) before official test results exist, for example for a new trim, a planned spec change, or a market where ratings aren't published.</p>
+<p><b>Input:</b> six design specs: make, vehicle class, engine displacement (L), cylinders, transmission (type and number of gears) and fuel type. <b>Output:</b> estimated combined city/highway tailpipe CO₂ in g/km, plus a 90% prediction interval and warnings when the input is outside what the model has seen.</p>
+<p><b>Can it be done without AI?</b> Partly. An analyst can build a lookup table ("median CO₂ for mid-size cars with a 2.5 L petrol engine") and that is the non-AI baseline here. But CO₂ depends on interactions that a table can't hold without exploding into thousands of near-empty cells: a 3.0 L engine means something different in a two-seater than in a pickup, turbocharging differs by manufacturer, and an 8-speed automatic does better than a 6-speed. A learned model fits these interactions from data and degrades gracefully on combinations it has not seen exactly.</p>
+<h3>Why not just use fuel consumption?</h3>
+<p>The raw data also includes measured fuel consumption, and CO₂ is almost a fixed multiple of it: burning a litre of gasoline releases about 2.3 kg CO₂, diesel about 2.7 kg, E85 about 1.6 kg. A one-line physics formula (fuel × fuel-type factor) predicts test CO₂ with a mean error of <b>{{PHYS_MAE}} g/km</b> and R² {{PHYS_R2}}, far better than any model here. So if you have test results, you don't need ML. Including fuel consumption as a feature would have produced an impressive-looking but useless model (target leakage). The ML problem is the <i>pre-test</i> one, and fuel columns are excluded from every model.</p>
+<figure class="fig" style="margin:18px 0 0"><img src="{{FIG4}}" alt="Scatter plot of CO2 against combined fuel consumption, forming near-perfect straight lines, one per fuel type, with E85 on a lower line and diesel on a slightly higher line than gasoline.">
+<figcaption class="cap">Each fuel type falls on a straight line. That is why fuel-consumption columns are leakage and were excluded.</figcaption></figure>
+</div></section>
+
+<section class="band" id="data" style="background:var(--panel)"><div class="wrap">
+<h2>Data: 6,281 vehicle configurations from Natural Resources Canada</h2>
+<p><b>Source:</b> Government of Canada <a href="https://open.canada.ca/data/en/dataset/98f1a129-f628-4ce4-b24d-6f16bf24dd64">Fuel Consumption Ratings</a> open data, in the 7-model-year compilation published on <a href="https://www.kaggle.com/datasets/debajyotipodder/co2-emission-by-vehicles">Kaggle (CO2 Emission by Vehicles)</a>. The exact file used is committed in the repository as <code>data/CO2_Emissions_Canada.csv</code> (downloaded from a <a href="https://github.com/Kensaroven/CO2_Emission_Prediciton">public GitHub mirror</a>; SHA-256 recorded in the README).</p>
+<table class="stack"><thead><tr><th>Cleaning step</th><th class="n">Rows</th></tr></thead><tbody>
+<tr><td>Raw file</td><td class="n">{{RAW}}</td></tr>
+<tr><td>Exact duplicate rows removed (same vehicle listed in several model years)</td><td class="n">−{{DUP}}</td></tr>
+<tr><td>Natural-gas vehicle removed (only one in the data, too few to learn)</td><td class="n">−1</td></tr>
+<tr><td>Transmission code split into type (A, AM, AS, AV, M) and number of gears</td><td class="n">0</td></tr>
+<tr><td><b>Clean dataset</b>: {{MAKES}} makes, CO₂ from {{CO2MIN}} to {{CO2MAX}} g/km</td><td class="n"><b>{{CLEAN}}</b></td></tr>
+</tbody></table>
+<p><b>Label:</b> the official CO₂ figure (g/km) for each configuration; no hand labelling was needed. <b>Split:</b> 80/20 by <i>make + model</i>, so every trim and year of a test model is unseen during training ({{TRAIN}} training rows from {{TRAIN_G}} models; {{TEST}} test rows from {{TEST_G}} models). A random row split would leak near-identical trims across the split and overstate accuracy.</p>
+</div></section>
+
+<section class="band" id="model"><div class="wrap">
+<h2>Model choice: gradient boosting, picked by cross-validation on training data only</h2>
+<p>Three ML models and two non-ML baselines were compared with 5-fold <i>grouped</i> cross-validation on the training set. The test set was used once, after the choice was made.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Approach</th><th>Why consider it</th><th>Trade-off</th><th class="n">CV MAE</th></tr></thead><tbody>
+<tr><td>Lookup table (non-AI)</td><td>What an analyst would build in Excel: median CO₂ by class × fuel × engine size (0.5 L bins), with fallbacks</td><td>Transparent, but sparse cells and no interactions beyond its three keys</td><td class="n">{{CV_LOOK}}</td></tr>
+<tr><td>Ridge regression</td><td>Simple, interpretable coefficients</td><td>Additive: can't capture "big engine in a small car" interactions</td><td class="n">{{CV_RIDGE}}</td></tr>
+<tr><td>Random forest</td><td>Captures interactions, robust defaults</td><td>Slower, larger model; averages can't extrapolate past training range</td><td class="n">{{CV_RF}}</td></tr>
+<tr class="sel"><td>Gradient boosting (selected)</td><td>Strong on tabular data; learns interactions sequentially</td><td>Less interpretable; more hyperparameters; same no-extrapolation limit</td><td class="n">{{CV_GB}}</td></tr>
+</tbody></table></div>
+<p>Gradient boosting (scikit-learn <code>HistGradientBoostingRegressor</code>) had the lowest CV error. I did not use an LLM: this is a small, structured tabular problem where a tree model is cheaper, faster, deterministic and easier to evaluate. Categorical inputs are one-hot encoded; categories seen fewer than 5 times are pooled as "infrequent".</p>
+<p>What the model relies on (MAE increase when a feature is shuffled on the test set): engine size dominates (+{{IMP_ENG}} g/km), followed by vehicle class (+{{IMP_CLS}}), make (+{{IMP_MAKE}}) and fuel type (+{{IMP_FUEL}}).</p>
+</div></section>
+
+<section class="band" id="eval" style="background:var(--panel)"><div class="wrap">
+<h2>Evaluation: unseen vehicle models, five complementary measures</h2>
+<ul>
+<li><b>MAE</b> (g/km): the headline. Easy to read in the unit an analyst uses, and not dominated by a few outliers.</li>
+<li><b>RMSE</b>: penalises large misses, which matter when a single badly misjudged vehicle could tip a procurement decision.</li>
+<li><b>R²</b>: share of variance explained, for comparison with other studies.</li>
+<li><b>MAPE</b> and <b>% within ±10%</b>: relative accuracy; "within 10%" is a practical pass/fail for screening.</li>
+<li><b>Bootstrap 95% CI</b> on the MAE gap between the model and the lookup table (2,000 resamples), so the improvement isn't a fluke of one test sample.</li>
+<li><b>Calibrated uncertainty:</b> a split-conformal 90% interval built from cross-validation residuals, then checked for coverage on the test set.</li>
+</ul>
+</div></section>
+
+<section class="band" id="results"><div class="wrap">
+<h2>Results: the model beats the non-AI baseline on every measure</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Approach (test set)</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n">R²</th><th class="n">MAPE</th><th class="n">Within ±10%</th></tr></thead><tbody>
+{{TEST_ROWS}}
+</tbody></table></div>
+<p>The selected model's MAE is <b>{{GAIN}} g/km lower</b> than the lookup table (95% CI {{CI_LO}} to {{CI_HI}} g/km lower), a {{GAIN_PCT}}% reduction. Its 90% interval is ±{{Q90}} g/km and covered <b>{{COV}}%</b> of test vehicles, close to the 90% target, so the stated uncertainty can be trusted on average.</p>
+<figure class="fig" style="margin:18px 0 0"><img src="{{FIG2}}" alt="Two scatter plots of predicted versus actual CO2. The lookup table shows horizontal bands and wider scatter; gradient boosting points cluster more tightly along the diagonal.">
+<figcaption class="cap">Predicted vs actual on the test set. The lookup table's horizontal stripes are its coarse cells; the model tracks the diagonal more closely.</figcaption></figure>
+</div></section>
+
+<section class="band" id="fails" style="background:var(--panel)"><div class="wrap">
+<h2>Where it still fails: performance variants and rare vehicle types</h2>
+<figure class="fig" style="margin:0 0 18px"><img src="{{FIG3}}" alt="Grouped bar chart of test MAE by fuel type for the lookup table and gradient boosting. The model is better for diesel, regular and premium gasoline, but slightly worse for E85.">
+<figcaption class="cap">Test MAE by fuel type. The model loses to the lookup table on E85 flex-fuel vehicles.</figcaption></figure>
+<ul>
+<li><b>High-performance trims</b> are the largest misses. Specs like "6.2 L V8, premium fuel" describe both an Escalade and a supercharged Camaro ZL1; the data has no turbo/supercharger or horsepower field, so the model regresses to the average. Worst cases:</li>
+</ul>
+<div class="scroll"><table class="stack"><thead><tr><th>Vehicle</th><th>Specs</th><th class="n">Actual</th><th class="n">Predicted</th></tr></thead><tbody>
+{{WORST_ROWS}}
+</tbody></table></div>
+<ul>
+<li><b>Rare classes:</b> the model is worse than the lookup table for passenger vans (MAE {{VAN_M}} vs {{VAN_L}}, n={{VAN_N}}) and special-purpose vehicles ({{SPV_M}} vs {{SPV_L}}, n={{SPV_N}}). Few training examples, and the simple class median happens to fit these near-uniform groups well.</li>
+<li><b>E85 flex-fuel:</b> slightly worse than the table ({{E85_M}} vs {{E85_L}} g/km). Only about 5% of the data, with a very different CO₂-per-litre factor.</li>
+<li>Standard SUVs have the highest model error of the common classes ({{SUV_M}} g/km), driven by luxury/performance variants.</li>
+</ul>
+<p><b>Practical implication:</b> use the model for screening and ranking typical configurations; treat estimates for performance trims, vans and flex-fuel vehicles as rough, and use official ratings whenever they exist.</p>
+</div></section>
+
+<section class="band" id="errors"><div class="wrap">
+<h2>How the code handles errors and unexpected inputs</h2>
+<ul>
+<li><b>Hard errors (clear message, no prediction):</b> missing fields; non-numeric engine size or cylinders; engine outside 0.8–8.5 L; cylinders outside 2–16; unparseable transmission codes; more than 10 gears; fuel types outside gasoline/diesel/E85 (electric and natural gas are out of scope rather than silently mis-predicted).</li>
+<li><b>Soft warnings (prediction returned, flagged):</b> a make or vehicle class never seen in training (scored as a rare category rather than crashing), and implausible litres-per-cylinder ratios.</li>
+<li><b>Batch scoring</b> (<code>--csv</code>) reports bad rows individually and keeps going; a missing model file or unreadable CSV exits with a non-zero code and a message.</li>
+<li><b>Pipeline guards:</b> duplicate removal, an assertion that no make+model group appears in both train and test, and fixed random seeds.</li>
+<li>13 automated tests (<code>pytest</code>) cover valid predictions, monotonic sanity (bigger engine → more CO₂), each invalid-input case, unknown makes, and the CLI.</li>
+</ul>
+</div></section>
+
+<section class="band" id="limits" style="background:var(--panel)"><div class="wrap">
+<h2>Limitations</h2>
+<ul>
+<li><b>Lab ratings, not real-world emissions.</b> Labels are standardised test-cycle values; real driving typically emits more.</li>
+<li><b>Tailpipe only.</b> No upstream fuel production or vehicle manufacturing emissions, and no electric vehicles, so it can't compare ICE against EV options.</li>
+<li><b>Missing drivers:</b> no horsepower, turbocharging, weight, drivetrain field or hybrid flag, which explains the performance-trim misses.</li>
+<li><b>Time:</b> the compilation spans seven model years without a year column, so the model can't learn technology trends and may drift for newer vehicles. A next step would be to retrain on the latest NRCan files and test on the newest model year only.</li>
+<li><b>Canada-specific</b> fleet mix and test procedures; transfer to other markets is unverified.</li>
+</ul>
+</div></section>
+
+<section class="band" id="repro"><div class="wrap">
+<h2>Reproduce every number on this page</h2>
+<p>Code, data and instructions: <a id="repo-link" href="{{REPO_URL}}">GitHub repository</a>. Python 3.10+:</p>
+<pre><code>pip install -r requirements.txt
+python src/train_evaluate.py      # writes results/metrics.json and figures
+python -m pytest -q               # 13 tests
+python src/predict.py --make TOYOTA --vehicle-class "SUV - SMALL" \
+  --engine-l 2.5 --cylinders 4 --transmission AV --fuel-type X</code></pre>
+<p class="cap">Built with an AI coding agent assisting with planning, coding and the page; problem framing, evaluation choices and claims were reviewed by the author.</p>
+</div></section>
+</body>
+</html>
