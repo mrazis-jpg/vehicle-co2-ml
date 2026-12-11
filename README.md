@@ -9,7 +9,7 @@ A gradient-boosted regression model estimates a car's combined tailpipe CO₂ (g
 | Lookup table (non-AI) | 16.9 | 0.84 | 78.7% |
 | **Gradient boosting (selected)** | **12.6** | **0.90** | **89.4%** |
 
-Full write-up: see the project webpage (`docs/index.html`, link in the Canvas submission).
+Full write-up: <https://mrazis-jpg.github.io/vehicle-co2-ml/> (source: `docs/index.html`).
 
 ## Data
 
@@ -26,7 +26,7 @@ Python 3.10+.
 pip install -r requirements.txt
 python src/train_evaluate.py     # ~1 min: CV model selection, test evaluation, figures
 python -m pytest -q              # 13 tests (run after training; they load the saved model)
-python docs/build_page.py --repo-url https://github.com/<you>/<repo>   # regenerates docs/index.html
+python docs/build_page.py --repo-url https://github.com/mrazis-jpg/vehicle-co2-ml   # regenerates docs/index.html
 ```
 
 Every number on the webpage is read from `results/metrics.json` by `docs/build_page.py`, so rerunning the two scripts rebuilds the page exactly. Random seeds are fixed (`SEED = 42`).
